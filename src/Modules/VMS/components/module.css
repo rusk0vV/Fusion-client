@@ -1,0 +1,88 @@
+.vmsPage {
+  width: 100%;
+  font-family: "Segoe UI", "Trebuchet MS", "Verdana", sans-serif;
+  background: var(--vms-page-bg);
+  border-radius: 18px;
+  padding: 16px;
+  color: var(--vms-page-text);
+}
+
+.vmsThemeLight {
+  --vms-page-bg:
+    radial-gradient(circle at 10% 10%, rgba(14, 165, 233, 0.1), transparent 30%),
+    radial-gradient(circle at 92% 18%, rgba(163, 230, 53, 0.14), transparent 28%),
+    linear-gradient(180deg, rgba(248, 250, 252, 0.82), rgba(241, 245, 249, 0.72));
+  --vms-page-text: #0f172a;
+  --vms-hero-border: #bae6fd;
+  --vms-hero-bg: linear-gradient(120deg, #ecfeff 0%, #f8fafc 58%, #f7fee7 100%);
+  --vms-card-border: #cffafe;
+  --vms-card-bg: rgba(255, 255, 255, 0.82);
+  --vms-eyebrow: #0c4a6e;
+}
+
+.vmsThemeDark {
+  --vms-page-bg:
+    radial-gradient(circle at 12% 10%, rgba(34, 211, 238, 0.15), transparent 28%),
+    radial-gradient(circle at 88% 16%, rgba(14, 116, 144, 0.22), transparent 30%),
+    linear-gradient(180deg, rgba(15, 23, 42, 0.96), rgba(2, 6, 23, 0.94));
+  --vms-page-text: #e2e8f0;
+  --vms-hero-border: #155e75;
+  --vms-hero-bg: linear-gradient(120deg, #0f172a 0%, #111827 60%, #042f2e 100%);
+  --vms-card-border: #164e63;
+  --vms-card-bg: rgba(15, 23, 42, 0.82);
+  --vms-eyebrow: #67e8f9;
+}
+
+.responseBlock {
+  max-height: 18rem;
+  overflow: auto;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+.vmsHero {
+  border: 1px solid var(--vms-hero-border);
+  background: var(--vms-hero-bg);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+}
+
+.vmsEyebrow {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--vms-eyebrow);
+}
+
+.vmsTabs [role="tab"] {
+  font-weight: 600;
+}
+
+.vmsMetricCard {
+  border: 1px solid var(--vms-card-border);
+  background: var(--vms-card-bg);
+  transition: transform 140ms ease;
+}
+
+.vmsMetricCard:hover {
+  transform: translateY(-2px);
+}
+
+.vmsGridPanel {
+  min-height: 360px;
+}
+
+.vmsThemeDark .mantine-Paper-root,
+.vmsThemeDark .mantine-Card-root {
+  border-color: #334155;
+}
+
+.vmsThemeDark .mantine-Title-root,
+.vmsThemeDark .mantine-Text-root,
+.vmsThemeDark .mantine-Table-root,
+.vmsThemeDark .mantine-Table-th,
+.vmsThemeDark .mantine-Table-td {
+  color: #e2e8f0;
+}
