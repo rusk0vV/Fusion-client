@@ -1,4 +1,4 @@
-import { Button, Container, Divider, Group, Title } from "@mantine/core";
+import { Container, Divider, Group, Title } from "@mantine/core";
 import { useEffect, useState } from "react";
 import VmsForm from "./VmsForm";
 import VmsTable from "./VmsTable";
@@ -22,10 +22,26 @@ import {
   defaultVipPermissions,
   extractErrorPayload,
   buildOperationalReport,
-  createIncidentRecord,
+  formatIncidentRecord,
   parseVisitorRecords,
 } from "./helpers";
 import "./module.css";
+
+const parseIncidentRows = (payload) => {
+  if (Array.isArray(payload)) {
+    return payload;
+  }
+
+  if (Array.isArray(payload?.results)) {
+    return payload.results;
+  }
+
+  if (Array.isArray(payload?.incidents)) {
+    return payload.incidents;
+  }
+
+  return [];
+};
 
 function VmsPage() {
   const [registerPayload, setRegisterPayload] = useState(
@@ -57,11 +73,6 @@ function VmsPage() {
   const [currentVisitStatus, setCurrentVisitStatus] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [passQrCode, setPassQrCode] = useState(null);
-  const [themeMode, setThemeMode] = useState("light");
-
-  const toggleThemeMode = () => {
-    setThemeMode((prev) => (prev === "dark" ? "light" : "dark"));
-  };
 
   useEffect(() => {
     const loadInitialData = async () => {
@@ -92,20 +103,8 @@ function VmsPage() {
         }
 
         if (incidentsRes.status === "fulfilled") {
-          const incidents = Array.isArray(incidentsRes.value.data)
-            ? incidentsRes.value.data
-            : [];
-          setIncidentLog(
-            incidents.map((inc) => ({
-              id: inc.id,
-              visit_id: inc.visit || "N/A",
-              severity: inc.severity,
-              issue_type: inc.issue_type,
-              description: inc.description,
-              status: inc.status,
-              raised_at: inc.created_at,
-            })),
-          );
+          const incidents = parseIncidentRows(incidentsRes.value.data);
+          setIncidentLog(incidents.map((inc) => formatIncidentRecord(inc)));
         }
       } finally {
         setIsLoading(false);
@@ -365,11 +364,20 @@ function VmsPage() {
           ...incidentPayload,
         }),
       {
-        onSuccess: () => {
-          setIncidentLog((previous) => [
-            createIncidentRecord(visitId, incidentPayload),
-            ...previous,
-          ]);
+        onSuccess: (data) => {
+          const incidentRecord = formatIncidentRecord(
+            data,
+            incidentPayload,
+            visitId,
+          );
+          setIncidentLog((previous) => [incidentRecord, ...previous]);
+
+          if (incidentRecord.tracking_number) {
+            setActionStatus({
+              type: "success",
+              message: `incident completed successfully: tracking ${incidentRecord.tracking_number}`,
+            });
+          }
         },
       },
     );
@@ -467,20 +475,9 @@ function VmsPage() {
   };
 
   return (
-    <Container
-      size="lg"
-      py="xl"
-      className={`vmsPage ${themeMode === "dark" ? "vmsThemeDark" : "vmsThemeLight"}`}
-    >
+    <Container size="lg" py="xl" className="vmsPage vmsThemeLight">
       <Group justify="space-between" align="center">
         <Title order={2}>VMS Operations Hub</Title>
-        <Button
-          variant="light"
-          color={themeMode === "dark" ? "yellow" : "indigo"}
-          onClick={toggleThemeMode}
-        >
-          {themeMode === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
-        </Button>
       </Group>
       <Divider my="md" />
       {isLoading && <LoadingSpinner />}

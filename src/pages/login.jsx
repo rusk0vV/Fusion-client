@@ -47,9 +47,15 @@ function LoginPage() {
           color: "green",
         });
         const { token } = response.data;
+        const normalizedUsername = String(username).trim().toLowerCase();
 
         localStorage.setItem("authToken", token);
-        navigate("/dashboard");
+        localStorage.setItem("vmsLoginUsername", normalizedUsername);
+        if (normalizedUsername === "securityadmin") {
+          navigate("/vms-demo-admin");
+        } else {
+          navigate("/dashboard");
+        }
       }
     } catch (err) {
       console.error("Login error:", err);

@@ -44,7 +44,12 @@ const IwdModule = lazy(() => import("./Modules/Iwd/index"));
 const IwdWorkPage = lazy(
   () => import("./Modules/Iwd/components/managebills/index"),
 );
-const VmsDemo = lazy(() => import("./Modules/VMS"));
+const VmsDemoStaff = lazy(() =>
+  import("./Modules/VMS").then((m) => ({ default: m.VmsStaffPage })),
+);
+const VmsDemoAdmin = lazy(() =>
+  import("./Modules/VMS").then((m) => ({ default: m.VmsAdminPage })),
+);
 
 const Dashboard = lazy(
   () => import("./Modules/Dashboard/dashboardNotifications"),
@@ -123,6 +128,15 @@ function ProfileRouteWithUsername() {
 export default function App() {
   const location = useLocation();
   const role = useSelector((state) => state.user.role);
+  const loginUsername = String(
+    localStorage.getItem("vmsLoginUsername") || "",
+  ).toLowerCase();
+  const normalizedRole = String(role || "").toLowerCase();
+  const canAccessVmsAdmin =
+    ["securityadmin", "vms_admin", "vms_super_admin"].includes(loginUsername) ||
+    ["securityadmin", "vms_admin", "vms_super_admin", "admin"].includes(
+      normalizedRole,
+    );
   return (
     <MantineProvider theme={theme}>
       <Notifications position="top-center" autoClose={2000} limit={1} />
@@ -569,12 +583,30 @@ export default function App() {
         />
         <Route
           path="/vms-demo"
+          element={<Navigate to="/vms-demo-staff" replace />}
+        />
+        <Route
+          path="/vms-demo-staff"
           element={
             <Layout>
               <Suspense fallback={<div>Loading .... </div>}>
-                <VmsDemo />
+                <VmsDemoStaff />
               </Suspense>
             </Layout>
+          }
+        />
+        <Route
+          path="/vms-demo-admin"
+          element={
+            canAccessVmsAdmin ? (
+              <Layout>
+                <Suspense fallback={<div>Loading .... </div>}>
+                  <VmsDemoAdmin />
+                </Suspense>
+              </Layout>
+            ) : (
+              <Navigate to="/vms-demo-staff" replace />
+            )
           }
         />
       </Routes>

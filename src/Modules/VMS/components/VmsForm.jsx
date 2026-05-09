@@ -391,7 +391,11 @@ function VmsForm({
                 <Button color="cyan" onClick={onRefreshActiveVisitors}>
                   Reload Active Visitors
                 </Button>
-                <Button color="teal" variant="outline" onClick={onGenerateReport}>
+                <Button
+                  color="teal"
+                  variant="outline"
+                  onClick={onGenerateReport}
+                >
                   Build Operations Report
                 </Button>
               </Group>
@@ -450,8 +454,32 @@ function VmsForm({
                 <List size="sm" mt="sm" spacing="xs">
                   {incidentLog.slice(0, 4).map((incident) => (
                     <List.Item key={incident.id}>
-                      [{incident.severity}] {incident.issue_type} for Visit ID{" "}
-                      {incident.visit_id}
+                      <Text size="sm">
+                        [{incident.severity}] {incident.issue_type} for Visit ID{" "}
+                        {incident.visit_id}
+                      </Text>
+                      {incident.tracking_number && (
+                        <Text size="xs" c="dimmed">
+                          Tracking: {incident.tracking_number}
+                        </Text>
+                      )}
+                      {incident.escalation_level && (
+                        <Text size="xs" c="dimmed">
+                          Escalation: L{incident.escalation_level}
+                        </Text>
+                      )}
+                      {Array.isArray(incident.notified_authorities) &&
+                        incident.notified_authorities.length > 0 && (
+                          <Text size="xs" c="dimmed">
+                            Authorities:{" "}
+                            {incident.notified_authorities.join(", ")}
+                          </Text>
+                        )}
+                      {incident.response_protocol && (
+                        <Text size="xs" c="dimmed">
+                          Protocol: {incident.response_protocol}
+                        </Text>
+                      )}
                     </List.Item>
                   ))}
                 </List>
@@ -552,7 +580,11 @@ function VmsForm({
                 <Button color="cyan" onClick={onRefreshActiveVisitors}>
                   View Visitor Records
                 </Button>
-                <Button color="teal" variant="outline" onClick={onGenerateReport}>
+                <Button
+                  color="teal"
+                  variant="outline"
+                  onClick={onGenerateReport}
+                >
                   Generate Reports
                 </Button>
               </Group>
@@ -610,6 +642,12 @@ VmsForm.propTypes = {
       severity: PropTypes.string,
       issue_type: PropTypes.string,
       visit_id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+      escalation_level: PropTypes.number,
+      tracking_number: PropTypes.string,
+      response_protocol: PropTypes.string,
+      notified_authorities: PropTypes.arrayOf(PropTypes.string),
+      containment_actions: PropTypes.arrayOf(PropTypes.string),
+      notified_at: PropTypes.string,
     }),
   ).isRequired,
   securityPersonnel: PropTypes.arrayOf(

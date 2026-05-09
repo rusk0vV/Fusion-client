@@ -1,5 +1,6 @@
 import {
   Badge,
+  Button,
   Group,
   Paper,
   ScrollArea,
@@ -10,7 +11,22 @@ import {
 } from "@mantine/core";
 import PropTypes from "prop-types";
 
-function VmsTable({ visitorRows, recentRegistrations, incidents, staff }) {
+const severityColor = {
+  critical: "pink",
+  high: "orange",
+  medium: "yellow",
+  low: "green",
+};
+
+function VmsTable({
+  visitorRows,
+  recentRegistrations,
+  incidents,
+  staff,
+  onExportVisitorPdf,
+  onExportSecurityPdf,
+  onExportRegistrationsPdf,
+}) {
   const onDutyCount = staff.filter(
     (member) => member.status === "on-duty",
   ).length;
@@ -20,9 +36,19 @@ function VmsTable({ visitorRows, recentRegistrations, incidents, staff }) {
       <Paper withBorder p="md" radius="md" className="vmsGridPanel">
         <Group justify="space-between" mb="xs">
           <Title order={4}>Visitor Log</Title>
-          <Badge color="blue" variant="light">
-            {visitorRows.length} active
-          </Badge>
+          <Group gap="xs">
+            <Button
+              size="xs"
+              color="blue"
+              variant="light"
+              onClick={onExportVisitorPdf}
+            >
+              Export PDF
+            </Button>
+            <Badge color="blue" variant="light">
+              {visitorRows.length} active
+            </Badge>
+          </Group>
         </Group>
         {visitorRows.length === 0 ? (
           <Text size="sm" c="dimmed" mt="sm">
@@ -61,9 +87,19 @@ function VmsTable({ visitorRows, recentRegistrations, incidents, staff }) {
       <Paper withBorder p="md" radius="md" className="vmsGridPanel">
         <Group justify="space-between" mb="xs">
           <Title order={4}>Security Overview</Title>
-          <Badge color={onDutyCount < 2 ? "red" : "green"} variant="light">
-            {onDutyCount} on-duty
-          </Badge>
+          <Group gap="xs">
+            <Button
+              size="xs"
+              color="blue"
+              variant="light"
+              onClick={onExportSecurityPdf}
+            >
+              Export PDF
+            </Button>
+            <Badge color={onDutyCount < 2 ? "orange" : "green"} variant="light">
+              {onDutyCount} on-duty
+            </Badge>
+          </Group>
         </Group>
         <Text size="sm" fw={600} mb="xs">
           Latest Incident Log
@@ -77,16 +113,31 @@ function VmsTable({ visitorRows, recentRegistrations, incidents, staff }) {
             <Table withTableBorder withColumnBorders>
               <Table.Thead>
                 <Table.Tr>
+                  <Table.Th>Tracking</Table.Th>
                   <Table.Th>Severity</Table.Th>
                   <Table.Th>Type</Table.Th>
+                  <Table.Th>Escalation</Table.Th>
                   <Table.Th>Visit ID</Table.Th>
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>
                 {incidents.slice(0, 6).map((incident) => (
                   <Table.Tr key={incident.id}>
-                    <Table.Td>{incident.severity}</Table.Td>
+                    <Table.Td>{incident.tracking_number || "-"}</Table.Td>
+                    <Table.Td>
+                      <Badge
+                        variant="light"
+                        color={severityColor[incident.severity] || "gray"}
+                      >
+                        {incident.severity || "-"}
+                      </Badge>
+                    </Table.Td>
                     <Table.Td>{incident.issue_type}</Table.Td>
+                    <Table.Td>
+                      {incident.escalation_level
+                        ? `L${incident.escalation_level}`
+                        : "-"}
+                    </Table.Td>
                     <Table.Td>{incident.visit_id}</Table.Td>
                   </Table.Tr>
                 ))}
@@ -123,9 +174,19 @@ function VmsTable({ visitorRows, recentRegistrations, incidents, staff }) {
       <Paper withBorder p="md" radius="md" className="vmsGridPanel">
         <Group justify="space-between" mb="xs">
           <Title order={4}>New Registrations</Title>
-          <Badge color="indigo" variant="light">
-            Last 5
-          </Badge>
+          <Group gap="xs">
+            <Button
+              size="xs"
+              color="blue"
+              variant="light"
+              onClick={onExportRegistrationsPdf}
+            >
+              Export PDF
+            </Button>
+            <Badge color="indigo" variant="light">
+              Last 5
+            </Badge>
+          </Group>
         </Group>
 
         {recentRegistrations.length === 0 ? (
@@ -192,6 +253,12 @@ const incidentShape = {
   severity: PropTypes.string,
   issue_type: PropTypes.string,
   visit_id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  escalation_level: PropTypes.number,
+  tracking_number: PropTypes.string,
+  response_protocol: PropTypes.string,
+  notified_authorities: PropTypes.arrayOf(PropTypes.string),
+  containment_actions: PropTypes.arrayOf(PropTypes.string),
+  notified_at: PropTypes.string,
 };
 
 const staffShape = {
@@ -207,6 +274,9 @@ VmsTable.propTypes = {
     .isRequired,
   incidents: PropTypes.arrayOf(PropTypes.shape(incidentShape)).isRequired,
   staff: PropTypes.arrayOf(PropTypes.shape(staffShape)).isRequired,
+  onExportVisitorPdf: PropTypes.func.isRequired,
+  onExportSecurityPdf: PropTypes.func.isRequired,
+  onExportRegistrationsPdf: PropTypes.func.isRequired,
 };
 
 export default VmsTable;

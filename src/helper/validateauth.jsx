@@ -25,6 +25,7 @@ function ValidateAuth() {
     if (!token) {
       console.error("No authentication token found!");
       localStorage.removeItem("authToken");
+      localStorage.removeItem("vmsLoginUsername");
       notifications.show({
         title: "Authentication Error",
         message: "Token Invalid/Expired! Redirecting to login page.",
@@ -65,6 +66,7 @@ function ValidateAuth() {
         color: "red",
       });
       localStorage.removeItem("authToken");
+      localStorage.removeItem("vmsLoginUsername");
       dispatch(clearUserName());
       dispatch(clearRoles());
       navigate("/accounts/login");

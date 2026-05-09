@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { User, SignOut, Bell, UserSwitch } from "@phosphor-icons/react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import axios from "axios";
 import {
@@ -35,9 +35,13 @@ function Header({ opened, toggleSidebar }) {
   const badges = useSelector((state) => state.user.totalNotifications);
 
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch();
   // const queryclient = useQueryClient();
   const isMobile = useMediaQuery("(max-width: 500px)");
+  const isVmsAdminDemo = location.pathname === "/vms-demo-admin";
+  const selectData = isVmsAdminDemo ? ["admin"] : roles;
+  const selectValue = isVmsAdminDemo ? "admin" : role;
 
   const handleRoleChange = async (newRole) => {
     const token = localStorage.getItem("authToken");
@@ -94,6 +98,7 @@ function Header({ opened, toggleSidebar }) {
         dispatch(setPfNo(null));
       }
       localStorage.removeItem("authToken");
+      localStorage.removeItem("vmsLoginUsername");
       navigate("/accounts/login");
       // queryclient.invalidateQueries();
       console.log("User logged out successfully");
@@ -140,9 +145,10 @@ function Header({ opened, toggleSidebar }) {
             }}
             variant="default"
             rightSection={<UserSwitch size="24px" />}
-            data={roles}
-            value={role}
-            onChange={handleRoleChange}
+            data={selectData}
+            value={selectValue}
+            onChange={isVmsAdminDemo ? undefined : handleRoleChange}
+            disabled={isVmsAdminDemo}
             placeholder="Role"
           />
           <Flex align="flex-start" onClick={() => navigate("/dashboard")}>

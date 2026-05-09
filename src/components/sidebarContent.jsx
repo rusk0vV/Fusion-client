@@ -43,11 +43,22 @@ import { setCurrentModule } from "../redux/moduleslice";
 
 function SidebarContent({ isCollapsed, toggleSidebar }) {
   const role = useSelector((state) => state.user.role);
+  const loginUsername = String(
+    localStorage.getItem("vmsLoginUsername") || "",
+  ).toLowerCase();
+  const vmsLandingUrl = [
+    "securityadmin",
+    "vms_admin",
+    "vms_super_admin",
+  ].includes(loginUsername)
+    ? "/vms-demo-admin"
+    : "/vms-demo-staff";
 
   const deployedModules = [
     "complaint_management",
     "fts",
     "home",
+    "vms_demo",
     "mess_management",
     "visitor_hostel",
     "hostel_management",
@@ -75,6 +86,12 @@ function SidebarContent({ isCollapsed, toggleSidebar }) {
       id: "home",
       icon: <HomeIcon size={18} />,
       url: "/dashboard",
+    },
+    {
+      label: "Visitor Management System",
+      id: "vms_demo",
+      icon: <GuestIcon size={18} />,
+      url: vmsLandingUrl,
     },
     {
       label: "Academics",
@@ -231,7 +248,10 @@ function SidebarContent({ isCollapsed, toggleSidebar }) {
 
   useEffect(() => {
     const filterModules = Modules.filter(
-      (module) => accessibleModules[module.id] || module.id === "home",
+      (module) =>
+        accessibleModules[module.id] ||
+        module.id === "home" ||
+        module.id === "vms_demo",
     );
     setFilteredModules(filterModules);
   }, [accessibleModules]);

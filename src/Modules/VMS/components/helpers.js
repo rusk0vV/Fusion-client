@@ -135,6 +135,54 @@ export const stringifyOutput = (label, data) => {
   return `${label}\n${serialized}`;
 };
 
+const toStringList = (value) => {
+  if (Array.isArray(value)) {
+    return value.map((item) => String(item).trim()).filter(Boolean);
+  }
+
+  if (typeof value === "string") {
+    const normalized = value.trim();
+    return normalized ? [normalized] : [];
+  }
+
+  return [];
+};
+
+const resolveVisitId = (value, fallback = "N/A") => {
+  if (value === null || value === undefined || value === "") {
+    return fallback || "N/A";
+  }
+
+  if (typeof value === "object") {
+    return value.id || value.visit_id || fallback || "N/A";
+  }
+
+  return value;
+};
+
+const formatFieldErrors = (payload) => {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return "";
+  }
+
+  const entries = Object.entries(payload)
+    .filter(([key]) => key !== "detail" && key !== "errors")
+    .map(([key, value]) => {
+      if (Array.isArray(value)) {
+        return `${key}: ${value.join(", ")}`;
+      }
+
+      if (value && typeof value === "object") {
+        return `${key}: ${JSON.stringify(value)}`;
+      }
+
+      return `${key}: ${String(value)}`;
+    })
+    .filter(Boolean);
+
+  return entries.join(" | ");
+};
+
 const stripTags = (html) =>
   html
     .replace(/<[^>]+>/g, " ")
@@ -172,8 +220,17 @@ export const extractErrorPayload = (error) => {
     return String(responseData.detail);
   }
 
+  if (Array.isArray(responseData)) {
+    return responseData.map((item) => String(item)).join(", ");
+  }
+
   if (responseData?.errors) {
     return "Validation failed. Please check input fields.";
+  }
+
+  const fieldErrors = formatFieldErrors(responseData);
+  if (fieldErrors) {
+    return fieldErrors;
   }
 
   if (statusCode === 401) {
@@ -214,6 +271,7 @@ export const parseVisitorRecords = (data) => {
     return {
       id: row.visit_id || row.id,
       name: visitor.full_name || row.full_name || row.name || "Unknown",
+      id_number: visitor.id_number || row.id_number || "",
       id_type: visitor.id_type || row.id_type || "-",
       host_name: row.host_name || "-",
       status: row.status || "active",
@@ -232,7 +290,41 @@ export const createIncidentRecord = (visitId, payload) => ({
   issue_type: payload.issue_type,
   description: payload.description,
   status: "open",
+  escalation_level: null,
+  tracking_number: "",
+  notified_authorities: [],
+  containment_actions: [],
+  response_protocol: "",
+  notified_at: null,
   raised_at: new Date().toISOString(),
+});
+
+export const formatIncidentRecord = (
+  incident,
+  fallbackPayload = {},
+  fallbackVisitId = "",
+) => ({
+  id: incident?.id || Date.now(),
+  visit_id: resolveVisitId(
+    incident?.visit_id ?? incident?.visit,
+    fallbackVisitId || "N/A",
+  ),
+  severity: incident?.severity || fallbackPayload?.severity || "medium",
+  issue_type: incident?.issue_type || fallbackPayload?.issue_type || "other",
+  description: incident?.description || fallbackPayload?.description || "",
+  status: incident?.status || "open",
+  escalation_level:
+    incident?.escalation_level === null ||
+    incident?.escalation_level === undefined
+      ? null
+      : Number(incident.escalation_level),
+  tracking_number: incident?.tracking_number || "",
+  notified_authorities: toStringList(incident?.notified_authorities),
+  containment_actions: toStringList(incident?.containment_actions),
+  response_protocol: incident?.response_protocol || "",
+  notified_at: incident?.notified_at || null,
+  raised_at:
+    incident?.created_at || incident?.raised_at || new Date().toISOString(),
 });
 
 export const buildOperationalReport = ({
